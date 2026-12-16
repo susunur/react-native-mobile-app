@@ -1,18 +1,45 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { AuthProvider } from "@/context/AuthContext";
+import { Stack } from "expo-router";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <AuthProvider>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: "#f5f5f5" },
+          headerStyle: { backgroundColor: "#6200ee" },
+          headerTintColor: "#ffffff",
+          headerShadowVisible: false, // Header ile arama barı arasındaki gölge çizgisini kaldırır
+        }}
+      >
+        <Stack.Screen
+          name="index"
+          options={{
+            title: "Ana Sayfa",
+          }}
+        />
+
+        <Stack.Screen
+          name="newpage"
+          options={{
+            title: "Ürünler",
+          }}
+        />
+
+        <Stack.Screen
+          name="login"
+          options={{
+            title: "Giriş Yap",
+          }}
+        />
+
+        <Stack.Screen
+          name="register"
+          options={{
+            title: "Kayıt Ol",
+          }}
+        />
+      </Stack>
+    </AuthProvider>
   );
 }
