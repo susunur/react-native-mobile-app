@@ -1,5 +1,3 @@
-### `react-native-mobile-app` (Geliştirme Aşamasında)
-```markdown
 # 📱 Cross-Platform Mobile Application
 
 ![Durum](https://img.shields.io/badge/Durum-Geli%C5%9Ftirme%20A%C5%9Famas%C4%B1nda-yellow)
