@@ -1,26 +1,54 @@
-import React, { useState } from "react";
+import CustomModal from "@/components/CustomModal";
+import { supabase } from "@/lib/supabase";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
-  View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
+  View,
 } from "react-native";
-import { Link, useRouter } from "expo-router";
-import { supabase } from "@/lib/supabase";
 
 export default function Register() {
+  const router = useRouter();
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [modal, setModal] = useState({
+    visible: false,
+    title: "",
+    message: "",
+    type: "info",
+    onConfirm: null,
+  });
 
-  async function handleRegister() {
-    if (!email || !password || !fullName) {
-      Alert.alert("Uyarı", "Lütfen tüm alanları doldurun.");
+  const closeModal = () => setModal((prev) => ({ ...prev, visible: false }));
+
+  const handleRegister = async () => {
+    if (!fullName.trim() || !email.trim() || !password.trim()) {
+      setModal({
+        visible: true,
+        type: "info",
+        title: "Uyarı",
+        message: "Lütfen tüm alanları doldurun.",
+        onConfirm: closeModal,
+      });
+      return;
+    }
+
+    if (password.length < 6) {
+      setModal({
+        visible: true,
+        type: "info",
+        title: "Uyarı",
+        message: "Şifre en az 6 karakter olmalıdır.",
+        onConfirm: closeModal,
+      });
       return;
     }
 
@@ -34,73 +62,110 @@ export default function Register() {
         },
       },
     });
-
     setLoading(false);
 
     if (error) {
-      Alert.alert("Kayıt Hatası", error.message);
-    } else {
-      Alert.alert(
-        "Başarılı",
-        "Kayıt işlemi tamamlandı! Giriş yapabilirsiniz.",
-        [{ text: "Tamam", onPress: () => router.replace("/login") }],
-      );
+      setModal({
+        visible: true,
+        type: "error",
+        title: "Kayıt Başarısız",
+        message: error.message,
+        onConfirm: closeModal,
+      });
+      return;
     }
-  }
+
+    if (data?.user) {
+      await supabase.from("profiles").upsert({
+        id: data.user.id,
+        full_name: fullName.trim(),
+        email: email.trim(),
+      });
+    }
+
+    setModal({
+      visible: true,
+      type: "success",
+      title: "Başarılı",
+      message: "Hesabınız oluşturuldu!",
+      onConfirm: () => {
+        closeModal();
+        router.replace("/(tabs)/(home)");
+      },
+    });
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Hesap Oluştur</Text>
-      <Text style={styles.subtitle}>
-        Uygulamaya katılmak için bilgilerinizi girin
-      </Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={styles.card}>
+        <Text style={styles.brand}>ChefBox</Text>
+        <Text style={styles.subtitle}>Yeni hesap oluşturun</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Ad Soyad"
-        placeholderTextColor="#888"
-        value={fullName}
-        onChangeText={setFullName}
-      />
+        <Text style={styles.label}>Ad Soyad</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Adınız Soyadınız"
+          placeholderTextColor="#9CA3AF"
+          value={fullName}
+          onChangeText={setFullName}
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="E-posta Adresi"
-        placeholderTextColor="#888"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
+        <Text style={styles.label}>E-posta</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="ornek@mail.com"
+          placeholderTextColor="#9CA3AF"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Şifre (En az 6 karakter)"
-        placeholderTextColor="#888"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+        <Text style={styles.label}>Şifre</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="En az 6 karakter"
+          placeholderTextColor="#9CA3AF"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleRegister}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Kayıt Ol</Text>
-        )}
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleRegister}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>Kayıt Ol</Text>
+          )}
+        </TouchableOpacity>
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Zaten hesabınız var mı? </Text>
-        <Link href="/login" style={styles.link}>
-          Giriş Yap
-        </Link>
+        <TouchableOpacity
+          style={styles.linkContainer}
+          onPress={() => router.replace("/login")}
+        >
+          <Text style={styles.linkText}>
+            Zaten hesabın var mı? <Text style={styles.linkBold}>Giriş Yap</Text>
+          </Text>
+        </TouchableOpacity>
       </View>
-    </View>
+
+      <CustomModal
+        visible={modal.visible}
+        type={modal.type}
+        title={modal.title}
+        message={modal.message}
+        confirmText="Tamam"
+        onConfirm={modal.onConfirm || closeModal}
+        onCancel={closeModal}
+      />
+    </KeyboardAvoidingView>
   );
 }
 
@@ -108,55 +173,69 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#f5f5f5",
+    padding: 20,
+    backgroundColor: "#F9FAFB",
   },
-  title: {
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  brand: {
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#1a1a1a",
-    marginBottom: 6,
+    fontWeight: "900",
+    color: "#EA580C",
+    textAlign: "center",
+    marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: 15,
+    color: "#6B7280",
+    textAlign: "center",
     marginBottom: 24,
   },
+  label: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: 6,
+  },
   input: {
-    backgroundColor: "#fff",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    backgroundColor: "#F3F4F6",
     borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: 15,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    color: "#000",
+    color: "#1F2937",
+    marginBottom: 16,
   },
   button: {
-    backgroundColor: "#6200ee",
-    paddingVertical: 15,
+    backgroundColor: "#EA580C",
     borderRadius: 10,
+    paddingVertical: 14,
     alignItems: "center",
     marginTop: 8,
   },
   buttonText: {
-    color: "#fff",
+    color: "#FFFFFF",
     fontSize: 16,
-    fontWeight: "bold",
+    fontWeight: "700",
   },
-  footer: {
-    flexDirection: "row",
-    justifyContent: "center",
+  linkContainer: {
     marginTop: 20,
+    alignItems: "center",
   },
-  footerText: {
-    color: "#666",
+  linkText: {
     fontSize: 14,
+    color: "#6B7280",
   },
-  link: {
-    color: "#6200ee",
-    fontWeight: "bold",
-    fontSize: 14,
+  linkBold: {
+    color: "#EA580C",
+    fontWeight: "700",
   },
 });

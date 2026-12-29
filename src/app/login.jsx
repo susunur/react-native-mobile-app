@@ -1,25 +1,42 @@
-import React, { useState } from "react";
+import CustomModal from "@/components/CustomModal";
+import { supabase } from "@/lib/supabase";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
-  View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
+  View,
 } from "react-native";
-import { Link, useRouter } from "expo-router";
-import { supabase } from "@/lib/supabase";
 
 export default function Login() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [modal, setModal] = useState({
+    visible: false,
+    title: "",
+    message: "",
+    type: "error",
+    onConfirm: null,
+  });
 
-  async function handleLogin() {
-    if (!email || !password) {
-      Alert.alert("Uyarı", "E-posta ve şifre alanlarını doldurun.");
+  const closeModal = () => setModal((prev) => ({ ...prev, visible: false }));
+
+  const handleLogin = async () => {
+    if (!email.trim() || !password.trim()) {
+      setModal({
+        visible: true,
+        type: "info",
+        title: "Uyarı",
+        message: "Lütfen e-posta ve şifre alanlarını doldurun.",
+        onConfirm: closeModal,
+      });
       return;
     }
 
@@ -28,59 +45,83 @@ export default function Login() {
       email: email.trim(),
       password: password,
     });
-
     setLoading(false);
 
     if (error) {
-      Alert.alert("Giriş Başarısız", "E-posta veya şifre hatalı.");
+      setModal({
+        visible: true,
+        type: "error",
+        title: "Giriş Başarısız",
+        message: error.message,
+        onConfirm: closeModal,
+      });
     } else {
-      router.replace("/");
+      router.replace("/(tabs)/(home)");
     }
-  }
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Hoş Geldiniz</Text>
-      <Text style={styles.subtitle}>Devam etmek için giriş yapın</Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={styles.card}>
+        <Text style={styles.brand}>ChefBox</Text>
+        <Text style={styles.subtitle}>Hesabınıza giriş yapın</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="E-posta Adresi"
-        placeholderTextColor="#888"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
+        <Text style={styles.label}>E-posta</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="ornek@mail.com"
+          placeholderTextColor="#9CA3AF"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Şifre"
-        placeholderTextColor="#888"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+        <Text style={styles.label}>Şifre</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="••••••••"
+          placeholderTextColor="#9CA3AF"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleLogin}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Giriş Yap</Text>
-        )}
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleLogin}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>Giriş Yap</Text>
+          )}
+        </TouchableOpacity>
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Hesabınız yok mu? </Text>
-        <Link href="/register" style={styles.link}>
-          Kayıt Ol
-        </Link>
+        <TouchableOpacity
+          style={styles.linkContainer}
+          onPress={() => router.replace("/register")}
+        >
+          <Text style={styles.linkText}>
+            Hesabın yok mu? <Text style={styles.linkBold}>Kayıt Ol</Text>
+          </Text>
+        </TouchableOpacity>
       </View>
-    </View>
+
+      <CustomModal
+        visible={modal.visible}
+        type={modal.type}
+        title={modal.title}
+        message={modal.message}
+        confirmText="Tamam"
+        onConfirm={modal.onConfirm || closeModal}
+        onCancel={closeModal}
+      />
+    </KeyboardAvoidingView>
   );
 }
 
@@ -88,55 +129,69 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#f5f5f5",
+    padding: 20,
+    backgroundColor: "#F9FAFB",
   },
-  title: {
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  brand: {
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#1a1a1a",
-    marginBottom: 6,
+    fontWeight: "900",
+    color: "#EA580C",
+    textAlign: "center",
+    marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: 15,
+    color: "#6B7280",
+    textAlign: "center",
     marginBottom: 24,
   },
+  label: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: 6,
+  },
   input: {
-    backgroundColor: "#fff",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    backgroundColor: "#F3F4F6",
     borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: 15,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    color: "#000",
+    color: "#1F2937",
+    marginBottom: 16,
   },
   button: {
-    backgroundColor: "#6200ee",
-    paddingVertical: 15,
+    backgroundColor: "#EA580C",
     borderRadius: 10,
+    paddingVertical: 14,
     alignItems: "center",
     marginTop: 8,
   },
   buttonText: {
-    color: "#fff",
+    color: "#FFFFFF",
     fontSize: 16,
-    fontWeight: "bold",
+    fontWeight: "700",
   },
-  footer: {
-    flexDirection: "row",
-    justifyContent: "center",
+  linkContainer: {
     marginTop: 20,
+    alignItems: "center",
   },
-  footerText: {
-    color: "#666",
+  linkText: {
     fontSize: 14,
+    color: "#6B7280",
   },
-  link: {
-    color: "#6200ee",
-    fontWeight: "bold",
-    fontSize: 14,
+  linkBold: {
+    color: "#EA580C",
+    fontWeight: "700",
   },
 });

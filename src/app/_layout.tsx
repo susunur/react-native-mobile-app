@@ -1,45 +1,72 @@
 import { AuthProvider } from "@/context/AuthContext";
+import { CartProvider } from "@/context/CartContext";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <Stack
-        screenOptions={{
-          contentStyle: { backgroundColor: "#f5f5f5" },
-          headerStyle: { backgroundColor: "#6200ee" },
-          headerTintColor: "#ffffff",
-          headerShadowVisible: false, // Header ile arama barı arasındaki gölge çizgisini kaldırır
-        }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{
-            title: "Ana Sayfa",
+      <CartProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            contentStyle: { backgroundColor: "#F9FAFB" },
+            headerStyle: { backgroundColor: "#FFFFFF" },
+            headerTintColor: "#1F2937",
+            headerTitleStyle: { fontWeight: "700", fontSize: 18 },
+            headerShadowVisible: false,
           }}
-        />
+        >
+          {/* Ana uygulama: Alt sekmelerin olduğu grup */}
+          <Stack.Screen
+            name="(tabs)"
+            options={{
+              headerShown: false,
+            }}
+          />
 
-        <Stack.Screen
-          name="newpage"
-          options={{
-            title: "Ürünler",
-          }}
-        />
+          {/* Ürün Detay Sayfası */}
+          <Stack.Screen
+            name="product/[id]"
+            options={{
+              title: "Ürün Detayı",
+              headerBackTitle: "Geri",
+            }}
+          />
 
-        <Stack.Screen
-          name="login"
-          options={{
-            title: "Giriş Yap",
-          }}
-        />
+          {/* Giriş ve Kayıt Sayfaları */}
+          <Stack.Screen
+            name="login"
+            options={{
+              title: "Giriş Yap",
+              presentation: "modal",
+            }}
+          />
 
-        <Stack.Screen
-          name="register"
-          options={{
-            title: "Kayıt Ol",
-          }}
-        />
-      </Stack>
+          <Stack.Screen
+            name="register"
+            options={{
+              title: "Kayıt Ol",
+              presentation: "modal",
+            }}
+          />
+
+          <Stack.Screen
+            name="account"
+            options={{
+              title: "Hesabım",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="orders"
+            options={{
+              title: "Siparişlerim",
+              headerBackTitle: "Geri",
+            }}
+          />
+        </Stack>
+      </CartProvider>
     </AuthProvider>
   );
 }
