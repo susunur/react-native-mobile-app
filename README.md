@@ -11,11 +11,11 @@ React Native, Expo Router ve Supabase altyapısı kullanılarak geliştirilen, w
 - **Dil:** JavaScript / TypeScript (`_layout.tsx`)
 
 ## ✨ Öne Çıkan Özellikler
-- **Dinamik Sepet & Rozet Yönetimi:** `CartContext` ile tab bar üzerinde gerçek zamanlı güncellenen sepet rozeti ve adet/fiyat hesaplama.
-- **Sipariş Akışı & Geçmişi:** Profil bilgileriyle birlikte Supabase `orders` ve `order_items` tablolarına sipariş kaydı, teslimat adresi/telefon görüntüleme, durum rozetleri (`alindi`, `hazirlaniyor`, `yolda`, `teslim_edildi`, `iptal_edildi`) ve onay modalı ile sipariş iptali.
-- **Hesap & Profil Yönetimi:** Supabase `profiles` tablosu üzerinden ad soyad, telefon ve teslimat adresi görüntüleme ve güncelleme.
-- **Cross-Platform UI:** Web ve mobilde tutarlı çalışan özel `CustomModal` bileşeni ve duyarlı arayüz tasarımı.
-- **Web ile Senkronizasyon:** Next.js web uygulaması ile aynı Supabase veritabanını paylaşarak sepet, favori, profil ve siparişlerin eş zamanlı takibi.
+- **Dinamik Sepet Yönetimi:** Gerçek zamanlı güncellenen sepet rozeti, ürün adedi ve toplam fiyat hesaplama.
+- **Sipariş Takibi ve İptali:** Hızlı sipariş oluşturma, geçmiş siparişleri görüntüleme, durum takibi ve kolay iptal imkânı.
+- **Profil ve Hesap Yönetimi:** Kullanıcı girişi/kaydı ile ad soyad, telefon ve teslimat adresi bilgilerini düzenleme.
+- **Çapraz Platform Uyumluluk:** Hem mobilde hem webde tutarlı çalışan özel bildirim pencereleri ve duyarlı arayüz.
+- **Web ile Eş Zamanlı Senkronizasyon:** Web uygulamasıyla aynı altyapıyı kullanarak sepet, favori ve siparişlerin anlık takibi.
 
 ## ⚙️ Kurulum ve Çalıştırma
 
